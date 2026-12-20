@@ -1818,21 +1818,55 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
         val playingNow = rememberUpdatedState(playing)
         val density = LocalDensity.current
         val swipeThresholdPx = remember(density) { with(density) { 72.dp.toPx() } }
+        val scope = rememberCoroutineScope()
+        // The art's horizontal offset, driven by the swipe itself. It follows
+        // the finger 1:1 while dragging (snapTo on every delta), then on
+        // release either springs back to 0 (rejected swipe / too short) or
+        // flies the rest of the way off-screen, switches the track, and
+        // slides the new art in from the opposite edge - the same "carousel"
+        // motion Spotify/Apple Music use, so the skip actually reads as a
+        // transition instead of the art just silently changing underneath.
+        val artOffsetX = remember { Animatable(0f) }
+        var artBoxWidthPx by remember { mutableStateOf(0f) }
         AlbumArt(
             art,
-            Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale; scaleY = artScale }.clip(RoundedCornerShape(28.dp))
+            Modifier.fillMaxWidth().aspectRatio(1f)
+                .onSizeChanged { artBoxWidthPx = it.width.toFloat() }
+                .graphicsLayer { scaleX = artScale; scaleY = artScale; translationX = artOffsetX.value }
+                .clip(RoundedCornerShape(28.dp))
                 .pointerInput(onNext, onPrevious) {
                     var totalDrag = 0f
                     detectHorizontalDragGestures(
                         onDragStart = { totalDrag = 0f },
-                        onHorizontalDrag = { change, dragAmount -> change.consume(); totalDrag += dragAmount },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            totalDrag += dragAmount
+                            scope.launch { artOffsetX.snapTo(totalDrag) }
+                        },
                         onDragEnd = {
-                            if (!playingNow.value) return@detectHorizontalDragGestures
-                            when {
-                                totalDrag <= -swipeThresholdPx -> onNext()
-                                totalDrag >= swipeThresholdPx -> onPrevious()
+                            val skipNext = totalDrag <= -swipeThresholdPx
+                            val skipPrevious = totalDrag >= swipeThresholdPx
+                            val shouldSkip = playingNow.value && (skipNext || skipPrevious)
+                            scope.launch {
+                                if (shouldSkip) {
+                                    val flyDistance = if (artBoxWidthPx > 0f) artBoxWidthPx else 1000f
+                                    val target = if (skipNext) -flyDistance else flyDistance
+                                    artOffsetX.animateTo(target, tween(200, easing = FastOutSlowInEasing))
+                                    if (skipNext) onNext() else onPrevious()
+                                    // A short pause lets the controller's state
+                                    // (and with it, the `art` parameter above)
+                                    // actually update before the slide-in
+                                    // starts, so the incoming art is the new
+                                    // track's, not a flash of the old one.
+                                    delay(90)
+                                    artOffsetX.snapTo(-target)
+                                    artOffsetX.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
+                                } else {
+                                    artOffsetX.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
+                                }
                             }
-                        }
+                        },
+                        onDragCancel = { scope.launch { artOffsetX.animateTo(0f, tween(220, easing = FastOutSlowInEasing)) } }
                     )
                 },
             fallbackAudioUri = artFallback
