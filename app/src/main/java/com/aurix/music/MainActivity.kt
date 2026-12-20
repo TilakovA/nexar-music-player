@@ -1927,7 +1927,7 @@ Row(
 }
 
 }
-
+}
 /** The shuffle glyph, with a diagonal slash drawn across it when shuffle is
  *  off - the same "icon + strike-through" convention used for a muted mic
  *  or a crossed-out bell, so off/on are two genuinely different shapes
