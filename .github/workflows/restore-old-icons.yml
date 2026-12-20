@@ -1,0 +1,38 @@
+
+name: Restore old shuffle and repeat icons
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore-icons:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: backup-before-shuffle-repeat
+
+      - name: Restore old icon files
+        run: |
+          git restore --source=b9a120cac6015fa224d30fd941cb8a65ac8ffc1b --worktree --staged -- \
+            app/src/main/res/drawable/ic_shuffle_off.xml \
+            app/src/main/res/drawable/ic_shuffle_on.xml \
+            app/src/main/res/drawable/ic_repeat_off.xml \
+            app/src/main/res/drawable/ic_repeat_on.xml \
+            app/src/main/res/drawable/ic_repeat_one.xml
+
+      - name: Commit and push
+        run: |
+          if git diff --cached --quiet; then
+            echo "No icon changes to restore."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Restore previous shuffle and repeat icons"
+          git push origin HEAD:backup-before-shuffle-repeat
