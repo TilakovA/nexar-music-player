@@ -1920,7 +1920,7 @@ Row(
                         style = Stroke(
                             width = if (enabled) 2f else 1.7f,
                             cap = StrokeCap.Round,
-                            join = PathJoin.Round
+                             join = StrokeJoin.Round 
                         )
                     )
                 }
