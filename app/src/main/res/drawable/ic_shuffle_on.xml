@@ -18,6 +18,6 @@
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
-        android:pathData="M4,20 L20,4" />
+        android:pathData="M4,4 L20,20" />
 
 </vector>
