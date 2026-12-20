@@ -1879,15 +1879,19 @@ Row(
 },
             label = "shuffleControl"
         ) { enabled ->
-                        Canvas(modifier = Modifier.size(32.dp)) {
-                val shufflePath = Path().apply {
-                    moveTo(3f, 7f)
-                    lineTo(6f, 7f)
-                    cubicTo(9f, 7f, 10f, 17f, 14f, 17f)
-                    lineTo(21f, 17f)
+ val shufflePalette = LocalPalette.current
+val activeColor = shufflePalette.accent
+val activeColor2 = shufflePalette.accent2
+val inactiveColor = shufflePalette.muted
+Canvas(modifier = Modifier.size(32.dp)) {
+val shufflePath = Path().apply {
+    moveTo(3f, 7f)
+ lineTo(6f, 7f)
+ cubicTo(9f, 7f, 10f, 17f, 14f, 17f)
+     lineTo(21f, 17f)
 
-                    moveTo(17f, 13f)
-                    lineTo(21f, 17f)
+     moveTo(17f, 13f)
+     lineTo(21f, 17f)
                     lineTo(17f, 21f)
 
                     moveTo(3f, 17f)
