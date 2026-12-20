@@ -40,13 +40,16 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
@@ -1804,9 +1807,34 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
         // not - a much bigger drop reads as an unmistakable "paused" cue at a
         // glance instead of something you have to look closely to notice.
         val artScale by animateFloatAsState(targetValue = if (playing) 1f else 0.72f, animationSpec = tween(220), label = "artScale")
+        // Swiping the big album art left/right skips to the next/previous
+        // track - but only while something is actually playing. While
+        // paused, a swipe is far more likely to be an accidental brush (the
+        // phone handed over, the art just looked at) than a real "skip"
+        // gesture, so it's disabled there rather than firing a surprise
+        // track change. rememberUpdatedState keeps the check reading the
+        // live `playing` value even though the gesture detector itself is
+        // only set up once.
+        val playingNow = rememberUpdatedState(playing)
+        val density = LocalDensity.current
+        val swipeThresholdPx = remember(density) { with(density) { 72.dp.toPx() } }
         AlbumArt(
             art,
-            Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale; scaleY = artScale }.clip(RoundedCornerShape(28.dp)),
+            Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale; scaleY = artScale }.clip(RoundedCornerShape(28.dp))
+                .pointerInput(onNext, onPrevious) {
+                    var totalDrag = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { totalDrag = 0f },
+                        onHorizontalDrag = { change, dragAmount -> change.consume(); totalDrag += dragAmount },
+                        onDragEnd = {
+                            if (!playingNow.value) return@detectHorizontalDragGestures
+                            when {
+                                totalDrag <= -swipeThresholdPx -> onNext()
+                                totalDrag >= swipeThresholdPx -> onPrevious()
+                            }
+                        }
+                    )
+                },
             fallbackAudioUri = artFallback
         )
         Spacer(Modifier.height(22.dp)); Text(title.ifBlank { S.chooseASong }, color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -1829,7 +1857,7 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
                     targetState = shuffle,
                     transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
                     label = "shuffleIcon"
-                ) { on -> Icon(Icons.Default.Shuffle, null, tint = if (on) Teal else Muted) }
+                ) { on -> ShuffleGlyph(on = on, tint = if (on) Teal else Muted) }
             }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp)) }
             FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(68.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal, contentColor = Night)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, modifier = Modifier.size(38.dp)) }
@@ -1854,6 +1882,22 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
                     Icon(icon, null, tint = if (mode == Player.REPEAT_MODE_OFF) Muted else Teal)
                 }
             }
+        }
+    }
+}
+
+/** The shuffle glyph, with a diagonal slash drawn across it when shuffle is
+ *  off - the same "icon + strike-through" convention used for a muted mic
+ *  or a crossed-out bell, so off/on are two genuinely different shapes
+ *  (not just two tints of the same crossed-arrows icon). This matters most
+ *  for the system notification, which force-tints every action icon to a
+ *  single flat color and would otherwise erase a tint-only difference. */
+@Composable
+private fun ShuffleGlyph(on: Boolean, tint: Color, modifier: Modifier = Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Icon(Icons.Default.Shuffle, null, tint = tint)
+        if (!on) {
+            Box(Modifier.size(width = 1.6.dp, height = 20.dp).rotate(45f).background(tint))
         }
     }
 }
