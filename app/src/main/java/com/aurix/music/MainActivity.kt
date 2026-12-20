@@ -1878,17 +1878,55 @@ Row(
 },
             label = "shuffleControl"
         ) { enabled ->
-            Icon(
-                painter = painterResource(
-                    id = if (enabled) R.drawable.ic_shuffle_on
-                    else R.drawable.ic_shuffle_off
-                ),
-                contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
-                tint = if (enabled) White else Muted,
-                modifier = Modifier.size(32.dp)
-            )
+                        Canvas(modifier = Modifier.size(32.dp)) {
+                val shufflePath = Path().apply {
+                    moveTo(3f, 7f)
+                    lineTo(6f, 7f)
+                    cubicTo(9f, 7f, 10f, 17f, 14f, 17f)
+                    lineTo(21f, 17f)
+
+                    moveTo(17f, 13f)
+                    lineTo(21f, 17f)
+                    lineTo(17f, 21f)
+
+                    moveTo(3f, 17f)
+                    lineTo(6f, 17f)
+                    cubicTo(9f, 10f, 10f, 7f, 14f, 7f)
+                    lineTo(21f, 7f)
+
+                    moveTo(17f, 3f)
+                    lineTo(21f, 7f)
+                    lineTo(17f, 11f)
+                }
+
+                val gradient = Brush.linearGradient(
+                    colors = if (enabled) {
+                        listOf(Teal, Accent2)
+                    } else {
+                        listOf(Muted, Muted)
+                    },
+                    start = Offset(2f, 2f),
+                    end = Offset(22f, 22f)
+                )
+
+                scale(
+                    size.width / 24f,
+                    size.height / 24f,
+                    pivot = Offset.Zero
+                ) {
+                    drawPath(
+                        path = shufflePath,
+                        brush = gradient,
+                        style = Stroke(
+                            width = if (enabled) 2f else 1.7f,
+                            cap = StrokeCap.Round,
+                            join = PathJoin.Round
+                        
+                                        )
+                }
+            }
         }
-    }
+                        }
 
     IconButton(onClick = onPrevious) {
         Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp))
