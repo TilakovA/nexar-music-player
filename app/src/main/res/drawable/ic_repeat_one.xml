@@ -1,15 +1,18 @@
-<!-- Repeat ONE: the same closed loop plus the "1" glyph inside it - already
-     a distinct silhouette from both "off" (arrow) and "all" (plain loop),
-     so no extra badge is needed here either. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+
     <path
-        android:fillColor="#55E5CE"
-        android:pathData="M7,7h10v3l4,-4l-4,-4v3H5v6h2V7zM17,17H7v-3l-4,4l4,4v-3h12v-6h-2V17z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17,2 L21,6 L17,10 M3,11 L3,9 C3,7.34 4.34,6 6,6 L21,6 M7,22 L3,18 L7,14 M21,13 L21,15 C21,16.66 19.66,18 18,18 L3,18" />
+
     <path
-        android:fillColor="#55E5CE"
-        android:pathData="M12.5,15.5h-1v-4l-1.2,0.37v-0.85L12.38,10.2h0.12z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,9 L13,8 L13,15 L11.5,15 L11.5,10 L11,10 Z" />
 </vector>
