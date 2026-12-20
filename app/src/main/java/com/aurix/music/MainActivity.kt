@@ -15,6 +15,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.net.Uri
+import androidx.compose.ui.res.painterResource
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -1853,35 +1854,53 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
             // deliberate state change, not something you have to double-check
             // happened at all.
             IconButton(onClick = onShuffle) {
-                AnimatedContent(
-                    targetState = shuffle,
-                    transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
-                    label = "shuffleIcon"
-                ) { on -> ShuffleGlyph(on = on, tint = if (on) Teal else Muted) }
+    AnimatedContent(
+        targetState = shuffle,
+        transitionSpec = {
+            (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith
+            (scaleOut(targetScale = 0.5f) + fadeOut())
+        },
+        label = "shuffleIcon"
+    ) { on ->
+        Icon(
+            painter = painterResource(
+                id = if (on) R.drawable.ic_shuffle_on
+                else R.drawable.ic_shuffle_off
+            ),
+            contentDescription = if (on) "Shuffle on" else "Shuffle off",
+            tint = Color.Unspecified
+        )
+    }
             }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp)) }
             FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(68.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal, contentColor = Night)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, modifier = Modifier.size(38.dp)) }
             IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, null, tint = White, modifier = Modifier.size(32.dp)) }
             IconButton(onClick = onRepeat) {
-                AnimatedContent(
-                    targetState = repeatMode,
-                    transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
-                    label = "repeatIcon"
-                ) { mode ->
-                    // Three genuinely different silhouettes (plain arrow /
-                    // loop / loop+"1") instead of one shape in three tints -
-                    // the way Apple Music and most other players show repeat
-                    // state, and the same scheme the notification icons use,
-                    // so both read identically and neither depends on a tint
-                    // color to be told apart.
-                    val icon = when (mode) {
-                        Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
-                        Player.REPEAT_MODE_ALL -> Icons.Default.Repeat
-                        else -> Icons.Default.ArrowForward
-                    }
-                    Icon(icon, null, tint = if (mode == Player.REPEAT_MODE_OFF) Muted else Teal)
-                }
-            }
+    AnimatedContent(
+        targetState = repeatMode,
+        transitionSpec = {
+            (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith
+            (scaleOut(targetScale = 0.5f) + fadeOut())
+        },
+        label = "repeatIcon"
+    ) { mode ->
+        val iconRes = when (mode) {
+            Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one
+            Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_on
+            else -> R.drawable.ic_repeat_off
+        }
+
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = when (mode) {
+                Player.REPEAT_MODE_ONE -> "Repeat one"
+                Player.REPEAT_MODE_ALL -> "Repeat all"
+                else -> "Repeat off"
+            },
+            tint = Color.Unspecified
+        )
+    }
+}
         }
     }
 }
