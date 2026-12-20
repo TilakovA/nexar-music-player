@@ -1869,7 +1869,7 @@ Row(
                 ),
                 contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
                 tint = if (enabled) White else Muted,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(28.dp)
             )
         }
     }
