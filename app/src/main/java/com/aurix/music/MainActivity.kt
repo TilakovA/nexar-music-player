@@ -1914,19 +1914,19 @@ Row(
                     size.height / 24f,
                     pivot = Offset.Zero
                 ) {
-                    drawPath(
+                                        drawPath(
                         path = shufflePath,
                         brush = gradient,
                         style = Stroke(
                             width = if (enabled) 2f else 1.7f,
                             cap = StrokeCap.Round,
                             join = PathJoin.Round
-                        
-                                        )
+                        )
+                    )
                 }
             }
         }
-                        }
+    }
 
     IconButton(onClick = onPrevious) {
         Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp))
