@@ -1905,14 +1905,14 @@ val shufflePath = Path().apply {
                 }
 
                 val gradient = Brush.linearGradient(
-                    colors = if (enabled) {
-                        listOf(Teal, Accent2)
-                    } else {
-                        listOf(Muted, Muted)
-                    },
-                    start = Offset(2f, 2f),
-                    end = Offset(22f, 22f)
-                )
+    colors = if (enabled) {
+        listOf(activeColor, activeColor2)
+    } else {
+        listOf(inactiveColor, inactiveColor)
+    },
+    start = Offset(2f, 2f),
+    end = Offset(22f, 22f)
+)
 
                 scale(
                     size.width / 24f,
