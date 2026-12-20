@@ -1774,7 +1774,7 @@ private fun MiniPlayer(title: String, artist: String, playing: Boolean, art: and
     ) {
         AlbumArt(art, Modifier.size(54.dp).clip(CircleShape), fallbackAudioUri = artFallback); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) { Text(title.ifBlank { "Nothing playing" }, color = White, fontWeight = FontWeight.SemiBold, maxLines = 1); Text(artist, color = Muted, fontSize = 12.sp, maxLines = 1) }
-        IconButton(onClick = onToggle) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = Teal, modifier = Modifier.size(28.dp)) }
+        IconButton(onClick = onToggle) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = Teal, modifier = Modifier.size(32.dp)) }
         IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, null, tint = White, modifier = Modifier.size(26.dp)) }
     }
 }
@@ -1869,7 +1869,7 @@ Row(
                 ),
                 contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
                 tint = if (enabled) White else Muted,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(32.dp)
             )
         }
     }
