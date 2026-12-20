@@ -1,13 +1,26 @@
-<!-- Shuffle ON: the plain crossed-arrows glyph, no slash - it no longer
-     needs a corner badge, since "off" is now a genuinely different shape
-     (the same glyph plus a strike-through, see ic_shuffle_off.xml) rather
-     than the same icon in a muted color. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+
     <path
-        android:fillColor="#55E5CE"
-        android:pathData="M10.59,9.17L5.41,4L4,5.41l5.17,5.17 1.42,-1.41zM14.5,4l2.04,2.04L4,18.59 5.41,20 17.96,7.46 20,9.5V4h-5.5zM14.83,13.41l-1.41,1.41 3.13,3.13L14.5,20H20v-5.5l-2.04,2.04 -3.13,-3.13z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,7 L6,7 C9,7 10,17 14,17 L20,17 M17,14 L20,17 L17,20" />
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,17 L6,17 C8,17 9,12 11,10 L14,7 L20,7 M17,4 L20,7 L17,10" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.2,10.8 L12.8,12.4 L14.4,10.8 L12.8,9.2 Z" />
 </vector>
