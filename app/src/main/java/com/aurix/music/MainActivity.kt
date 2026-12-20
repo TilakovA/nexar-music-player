@@ -1920,7 +1920,7 @@ Row(
                     else -> "Repeat off"
                 },
                 tint = if (mode == Player.REPEAT_MODE_OFF) Muted else White,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(32.dp)
             )
         }
     }
