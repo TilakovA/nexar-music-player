@@ -1847,62 +1847,85 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
             colors = SliderDefaults.colors(thumbColor = Teal, activeTrackColor = Teal, inactiveTrackColor = Panel))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(formatTime(if (dragging) dragPosition.toLong() else position), color = Muted, fontSize = 11.sp); Text(formatTime(duration), color = Muted, fontSize = 11.sp) }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            // AnimatedContent pops the new icon in (scale + fade) and the old
-            // one out, instead of the icon just silently swapping the instant
-            // shuffle/repeat is toggled - so turning it on or off reads as a
-            // deliberate state change, not something you have to double-check
-            // happened at all.
-            IconButton(onClick = onShuffle) {
-    AnimatedContent(
-        targetState = shuffle,
-        transitionSpec = {
-            (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith
-            (scaleOut(targetScale = 0.5f) + fadeOut())
-        },
-        label = "shuffleIcon"
-    ) { on ->
+        
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceEvenly,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    IconButton(onClick = onShuffle) {
+        AnimatedContent(
+            targetState = shuffle,
+            transitionSpec = {
+                (scaleIn(initialScale = 0.75f) + fadeIn(tween(180))) togetherWith
+                    (scaleOut(targetScale = 0.75f) + fadeOut(tween(180)))
+            },
+            label = "shuffleControl"
+        ) { enabled ->
+            Icon(
+                painter = painterResource(
+                    id = if (enabled) R.drawable.ic_shuffle_on
+                    else R.drawable.ic_shuffle_off
+                ),
+                contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
+                tint = if (enabled) White else Muted,
+                modifier = Modifier.size(26.dp)
+            )
+        }
+    }
+
+    IconButton(onClick = onPrevious) {
+        Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp))
+    }
+
+    FilledIconButton(
+        onClick = onPlayPause,
+        modifier = Modifier.size(68.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = Teal,
+            contentColor = Night
+        )
+    ) {
         Icon(
-            painter = painterResource(
-                id = if (on) R.drawable.ic_shuffle_on
-                else R.drawable.ic_shuffle_off
-            ),
-            contentDescription = if (on) "Shuffle on" else "Shuffle off",
-            tint = Color.Unspecified
+            if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+            null,
+            modifier = Modifier.size(38.dp)
         )
     }
-            }
-            IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp)) }
-            FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(68.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal, contentColor = Night)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, modifier = Modifier.size(38.dp)) }
-            IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, null, tint = White, modifier = Modifier.size(32.dp)) }
-            IconButton(onClick = onRepeat) {
-    AnimatedContent(
-        targetState = repeatMode,
-        transitionSpec = {
-            (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith
-            (scaleOut(targetScale = 0.5f) + fadeOut())
-        },
-        label = "repeatIcon"
-    ) { mode ->
-        val iconRes = when (mode) {
-            Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one
-            Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_on
-            else -> R.drawable.ic_repeat_off
-        }
 
-        Icon(
-            painter = painterResource(id = iconRes),
-            contentDescription = when (mode) {
-                Player.REPEAT_MODE_ONE -> "Repeat one"
-                Player.REPEAT_MODE_ALL -> "Repeat all"
-                else -> "Repeat off"
+    IconButton(onClick = onNext) {
+        Icon(Icons.Default.SkipNext, null, tint = White, modifier = Modifier.size(32.dp))
+    }
+
+    IconButton(onClick = onRepeat) {
+        AnimatedContent(
+            targetState = repeatMode,
+            transitionSpec = {
+                (scaleIn(initialScale = 0.75f) + fadeIn(tween(180))) togetherWith
+                    (scaleOut(targetScale = 0.75f) + fadeOut(tween(180)))
             },
-            tint = Color.Unspecified
-        )
+            label = "repeatControl"
+        ) { mode ->
+            val iconRes = when (mode) {
+                Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one
+                Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_on
+                else -> R.drawable.ic_repeat_off
+            }
+
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = when (mode) {
+                    Player.REPEAT_MODE_ONE -> "Repeat one"
+                    Player.REPEAT_MODE_ALL -> "Repeat all"
+                    else -> "Repeat off"
+                },
+                tint = if (mode == Player.REPEAT_MODE_OFF) Muted else White,
+                modifier = Modifier.size(26.dp)
+            )
+        }
     }
 }
-        }
-    }
+
 }
 
 /** The shuffle glyph, with a diagonal slash drawn across it when shuffle is
