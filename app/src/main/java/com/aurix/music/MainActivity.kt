@@ -1857,9 +1857,25 @@ Row(
         AnimatedContent(
             targetState = shuffle,
             transitionSpec = {
-                (scaleIn(initialScale = 0.75f) + fadeIn(tween(180))) togetherWith
-                    (scaleOut(targetScale = 0.75f) + fadeOut(tween(180)))
-            },
+    (
+        scaleIn(
+            initialScale = 0.65f,
+            animationSpec = tween(
+                durationMillis = 260,
+                easing = FastOutSlowInEasing
+            )
+        ) + fadeIn(
+            animationSpec = tween(220)
+        )
+    ) togetherWith (
+        scaleOut(
+            targetScale = 0.65f,
+            animationSpec = tween(180)
+        ) + fadeOut(
+            animationSpec = tween(180)
+        )
+    )
+},
             label = "shuffleControl"
         ) { enabled ->
             Icon(
@@ -1901,9 +1917,25 @@ Row(
         AnimatedContent(
             targetState = repeatMode,
             transitionSpec = {
-                (scaleIn(initialScale = 0.75f) + fadeIn(tween(180))) togetherWith
-                    (scaleOut(targetScale = 0.75f) + fadeOut(tween(180)))
-            },
+    (
+        scaleIn(
+            initialScale = 0.65f,
+            animationSpec = tween(
+                durationMillis = 260,
+                easing = FastOutSlowInEasing
+            )
+        ) + fadeIn(
+            animationSpec = tween(220)
+        )
+    ) togetherWith (
+        scaleOut(
+            targetScale = 0.65f,
+            animationSpec = tween(180)
+        ) + fadeOut(
+            animationSpec = tween(180)
+        )
+    )
+},
             label = "repeatControl"
         ) { mode ->
             val iconRes = when (mode) {
