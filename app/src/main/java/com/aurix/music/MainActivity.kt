@@ -25,18 +25,22 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -1886,12 +1890,26 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
             // shuffle/repeat is toggled - so turning it on or off reads as a
             // deliberate state change, not something you have to double-check
             // happened at all.
+            // A bouncy pop (spring-based scale, not a plain linear tween) on
+            // the way in, and a quick shrink-fade on the way out - reads as a
+            // deliberate, premium "snap" into the new state rather than a
+            // plain crossfade.
+            val glyphTransitionSpec: AnimatedContentTransitionScope<*>.() -> ContentTransform = {
+                (
+                    scaleIn(
+                        initialScale = 0.5f,
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                    ) + fadeIn(animationSpec = tween(140))
+                ) togetherWith (
+                    scaleOut(targetScale = 0.6f, animationSpec = tween(120)) + fadeOut(animationSpec = tween(100))
+                )
+            }
             IconButton(onClick = onShuffle) {
                 AnimatedContent(
                     targetState = shuffle,
-                    transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
+                    transitionSpec = glyphTransitionSpec,
                     label = "shuffleIcon"
-                ) { on -> ShuffleGlyph(on = on, tint = if (on) Teal else Muted) }
+                ) { on -> ShuffleGlyph(on = on, tint = if (on) Teal else Muted, modifier = Modifier.size(32.dp)) }
             }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp)) }
             FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(68.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = Teal, contentColor = Night)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, modifier = Modifier.size(38.dp)) }
@@ -1899,7 +1917,7 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
             IconButton(onClick = onRepeat) {
                 AnimatedContent(
                     targetState = repeatMode,
-                    transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
+                    transitionSpec = glyphTransitionSpec,
                     label = "repeatIcon"
                 ) { mode ->
                     // Three genuinely different silhouettes (plain arrow /
@@ -1913,7 +1931,7 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
                         Player.REPEAT_MODE_ALL -> Icons.Default.Repeat
                         else -> Icons.Default.ArrowForward
                     }
-                    Icon(icon, null, tint = if (mode == Player.REPEAT_MODE_OFF) Muted else Teal)
+                    Icon(icon, null, tint = if (mode == Player.REPEAT_MODE_OFF) Muted else Teal, modifier = Modifier.size(32.dp))
                 }
             }
         }
@@ -1929,9 +1947,21 @@ private fun PlayerScreen(title: String, artist: String, playing: Boolean, positi
 @Composable
 private fun ShuffleGlyph(on: Boolean, tint: Color, modifier: Modifier = Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.Shuffle, null, tint = tint)
-        if (!on) {
-            Box(Modifier.size(width = 1.6.dp, height = 20.dp).rotate(45f).background(tint))
+        Icon(Icons.Default.Shuffle, null, tint = tint, modifier = Modifier.fillMaxSize())
+        // A small dot under the icon when shuffle is on - the same "badge"
+        // language the repeat icon uses for its "A"/"1" letter, rather than
+        // a diagonal strike-through, which read as a crude edit rather than
+        // a deliberate second state. A plain filled dot survives the
+        // notification's forced single-color tinting exactly the same way
+        // the repeat badges do.
+        if (on) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 1.dp)
+                    .size(4.dp)
+                    .background(tint, CircleShape)
+            )
         }
     }
 }
