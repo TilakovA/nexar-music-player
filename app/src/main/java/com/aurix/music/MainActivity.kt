@@ -1879,60 +1879,20 @@ Row(
 },
             label = "shuffleControl"
         ) { enabled ->
- val shufflePalette = LocalPalette.current
-val activeColor = shufflePalette.accent
-val activeColor2 = shufflePalette.accent2
-val inactiveColor = shufflePalette.muted
-Canvas(modifier = Modifier.size(32.dp)) {
-val shufflePath = Path().apply {
-    moveTo(3f, 7f)
- lineTo(6f, 7f)
- cubicTo(9f, 7f, 10f, 17f, 14f, 17f)
-     lineTo(21f, 17f)
+             val shufflePalette = LocalPalette.current
 
-     moveTo(17f, 13f)
-     lineTo(21f, 17f)
-                    lineTo(17f, 21f)
-
-                    moveTo(3f, 17f)
-                    lineTo(6f, 17f)
-                    cubicTo(9f, 10f, 10f, 7f, 14f, 7f)
-                    lineTo(21f, 7f)
-
-                    moveTo(17f, 3f)
-                    lineTo(21f, 7f)
-                    lineTo(17f, 11f)
-                }
-
-                val gradient = Brush.linearGradient(
-    colors = if (enabled) {
-        listOf(activeColor, activeColor2)
-    } else {
-        listOf(inactiveColor, inactiveColor)
-    },
-    start = Offset(2f, 2f),
-    end = Offset(22f, 22f)
-)
-
-                scale(
-                    size.width / 24f,
-                    size.height / 24f,
-                    pivot = Offset.Zero
-                ) {
-                                        drawPath(
-                        path = shufflePath,
-                        brush = gradient,
-                        style = Stroke(
-                            width = if (enabled) 2f else 1.7f,
-                            cap = StrokeCap.Round,
-                             join = StrokeJoin.Round 
-                        )
-                    )
-                }
-            }
+            Icon(
+                imageVector = Icons.Default.Shuffle,
+                contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
+                tint = if (enabled) {
+                    shufflePalette.accent
+                } else {
+                    shufflePalette.muted
+                },
+                modifier = Modifier.size(32.dp)
+            )
         }
     }
-
     IconButton(onClick = onPrevious) {
         Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp))
     }
@@ -1981,20 +1941,23 @@ val shufflePath = Path().apply {
 },
             label = "repeatControl"
         ) { mode ->
-            val iconRes = when (mode) {
-                Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one
-                Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_on
-                else -> R.drawable.ic_repeat_off
-            }
+                        val repeatPalette = LocalPalette.current
 
             Icon(
-                painter = painterResource(id = iconRes),
+                imageVector = when (mode) {
+                    Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
+                    else -> Icons.Default.Repeat
+                },
                 contentDescription = when (mode) {
                     Player.REPEAT_MODE_ONE -> "Repeat one"
                     Player.REPEAT_MODE_ALL -> "Repeat all"
                     else -> "Repeat off"
                 },
-                tint = if (mode == Player.REPEAT_MODE_OFF) Muted else White,
+                tint = if (mode == Player.REPEAT_MODE_OFF) {
+                    repeatPalette.muted
+                } else {
+                    repeatPalette.accent
+                },
                 modifier = Modifier.size(32.dp)
             )
         }
