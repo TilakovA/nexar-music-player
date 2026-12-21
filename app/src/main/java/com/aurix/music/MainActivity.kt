@@ -1855,43 +1855,42 @@ Row(
     verticalAlignment = Alignment.CenterVertically
 ) {
     IconButton(onClick = onShuffle) {
-        AnimatedContent(
-            targetState = shuffle,
-            transitionSpec = {
-    (
-        scaleIn(
-            initialScale = 0.65f,
-            animationSpec = tween(
-                durationMillis = 260,
-                easing = FastOutSlowInEasing
+    AnimatedContent(
+        targetState = shuffle,
+        transitionSpec = {
+            (
+                scaleIn(
+                    initialScale = 0.65f,
+                    animationSpec = tween(
+                        durationMillis = 260,
+                        easing = FastOutSlowInEasing
+                    )
+                ) + fadeIn(
+                    animationSpec = tween(220)
+                )
+            ) togetherWith (
+                scaleOut(
+                    targetScale = 0.65f,
+                    animationSpec = tween(180)
+                ) + fadeOut(
+                    animationSpec = tween(180)
+                )
             )
-        ) + fadeIn(
-            animationSpec = tween(220)
-        )
-    ) togetherWith (
-        scaleOut(
-            targetScale = 0.65f,
-            animationSpec = tween(180)
-        ) + fadeOut(
-            animationSpec = tween(180)
-        )
-    )
-},
-            label = "shuffleControl"
-        ) { enabled ->
-             val shufflePalette = LocalPalette.current
+        },
+        label = "shuffleControl"
+    ) { enabled ->
+        val shufflePalette = LocalPalette.current
 
-            Icon(
-                imageVector = Icons.Default.Shuffle,
-                contentDescription = if (enabled) "Shuffle on" else "Shuffle off",
-                tint = if (enabled) {
-                    shufflePalette.accent
-                } else {
-                    shufflePalette.muted
-                },
-                modifier = Modifier.size(32.dp)
-            )
-        }
+        ShuffleGlyph(
+            on = enabled,
+            tint = if (enabled) {
+                shufflePalette.accent
+            } else {
+                shufflePalette.muted
+            },
+            modifier = Modifier.size(32.dp)
+        )
+    }
     }
     IconButton(onClick = onPrevious) {
         Icon(Icons.Default.SkipPrevious, null, tint = White, modifier = Modifier.size(32.dp))
@@ -1943,26 +1942,17 @@ Row(
         ) { mode ->
                         val repeatPalette = LocalPalette.current
 
-            Icon(
-                imageVector = when (mode) {
-                    Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
-                    else -> Icons.Default.Repeat
-                },
-                contentDescription = when (mode) {
-                    Player.REPEAT_MODE_ONE -> "Repeat one"
-                    Player.REPEAT_MODE_ALL -> "Repeat all"
-                    else -> "Repeat off"
-                },
-                tint = if (mode == Player.REPEAT_MODE_OFF) {
-                    repeatPalette.muted
-                } else {
-                    repeatPalette.accent
-                },
-                modifier = Modifier.size(32.dp)
-            )
+            RepeatGlyph(
+    mode = mode,
+    tint = if (mode == Player.REPEAT_MODE_OFF) {
+        repeatPalette.muted
+    } else {
+        repeatPalette.accent
+    },
+    modifier = Modifier.size(32.dp)
+)
         }
     }
-}
 
 }
 }
@@ -1973,11 +1963,65 @@ Row(
  *  for the system notification, which force-tints every action icon to a
  *  single flat color and would otherwise erase a tint-only difference. */
 @Composable
-private fun ShuffleGlyph(on: Boolean, tint: Color, modifier: Modifier = Modifier) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.Shuffle, null, tint = tint)
-        if (!on) {
-            Box(Modifier.size(width = 1.6.dp, height = 20.dp).rotate(45f).background(tint))
+private fun ShuffleGlyph(
+    on: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Shuffle,
+            contentDescription = if (on) "Shuffle on" else "Shuffle off",
+            tint = tint,
+            modifier = Modifier.size(32.dp)
+        )
+
+        if (on) {
+            Box(
+                modifier = Modifier
+                    .size(width = 1.8.dp, height = 19.dp)
+                    .rotate(45f)
+                    .background(
+                        tint,
+                        RoundedCornerShape(50)
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+private fun RepeatGlyph(
+    mode: Int,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Repeat,
+            contentDescription = when (mode) {
+                Player.REPEAT_MODE_ONE -> "Repeat one"
+                Player.REPEAT_MODE_ALL -> "Repeat all"
+                else -> "Repeat off"
+            },
+            tint = tint,
+            modifier = Modifier.size(32.dp)
+        )
+
+        if (mode != Player.REPEAT_MODE_OFF) {
+            Text(
+                text = if (mode == Player.REPEAT_MODE_ALL) "A" else "1",
+                color = tint,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
